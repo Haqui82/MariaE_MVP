@@ -10,11 +10,8 @@
     
     <title>Maria E. girls Fashion Confecciones.</title>
     
-    <!-- slider stylesheet -->
-    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
-    
     <!-- bootstrap core css -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/bootstrap.css">
     
     <!-- Custom styles for this template -->
     <link href="../css/style.css" rel="stylesheet"/> 
@@ -120,15 +117,15 @@
       </div>
       <div class="form-group">
         <label for="doc_num">Número de Documento</label>
-        <input type="number" class="form-control" id="doc_num" name="doc_num" placeholder="Ingresa tu número de documento" required>
+        <input type="text" inputmode="numeric" pattern="[0-9]+" title="Ingresa solo números (0-9), sin espacios ni signos." class="form-control" id="doc_num" name="doc_num" placeholder="Ingresa tu número de documento" required>
       </div>
       <div class="form-group">
         <label for="email">Correo Electrónico</label>
-        <input type="email" class="form-control" id="email" name="email" placeholder="Ingresa tu correo electrónico" required>
+        <input type="email" class="form-control" id="email" name="email" title="Usa el formato nombre@dominio.com, con un punto en el dominio." placeholder="Ingresa tu correo electrónico" required>
       </div>
       <div class="form-group">
         <label for="phone">Teléfono</label>
-        <input type="tel" class="form-control" id="phone" name="phone" placeholder="Ingresa tu número de teléfono" required>
+        <input type="tel" inputmode="numeric" pattern="[0-9]+" title="Ingresa solo números (0-9), sin espacios ni signos." class="form-control" id="phone" name="phone" placeholder="Ingresa tu número de teléfono" required>
       </div>
       <div class="form-group">
         <label for="address">Dirección</label>
@@ -152,56 +149,127 @@
 </footer> 
   
   <script>
-    document.getElementById('registerButton').addEventListener('click', function(event) {
+    const registerForm = document.getElementById('registerForm');
+    const registerButton = document.getElementById('registerButton');
+    const fieldLabels = {
+      fullName: 'Nombre Completo',
+      doc_type: 'Tipo de Documento',
+      doc_num: 'Número de Documento',
+      email: 'Correo Electrónico',
+      phone: 'Teléfono',
+      address: 'Dirección',
+      password: 'Contraseña',
+      confirmPassword: 'Confirmar Contraseña'
+    };
+
+    function showFieldError(field, message) {
+      const label = fieldLabels[field];
+      alert((label ? label + ': ' : '') + message);
+      if (field) {
+        const input = document.getElementById(field);
+        if (input) {
+          input.focus();
+        }
+      }
+    }
+
+    registerForm.addEventListener('submit', async function(event) {
       event.preventDefault();
+
+      if (!registerForm.reportValidity()) {
+        return;
+      }
+
       const formData = {
-        fullName: document.getElementById('fullName').value,
+        fullName: document.getElementById('fullName').value.trim(),
         doc_type: document.getElementById('doc_type').value,
-        doc_num: document.getElementById('doc_num').value,
-        email: document.getElementById('email').value,
-        phone: document.getElementById('phone').value,
-        address: document.getElementById('address').value,
+        doc_num: document.getElementById('doc_num').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
         password: document.getElementById('password').value,
         confirmPassword: document.getElementById('confirmPassword').value
       };
-      fetch('http://localhost:10000/api/create', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData)
-      })
-      .then(response => response.json())
-  .then(data => {
-    if(data.success){
-      alert('Registro exitoso');
-      window.location.href = 'ingresar.html'; // Redirige a la interfaz gráfica de sell.html
-    } else {
-      alert('Error en el registro: ' + data.message);
-    }
-  })
 
-      .catch(error => {
-        console.error('Error:', error);
-      });
+      if (!/^[\p{L}]+(?:[\s'-][\p{L}]+)*$/u.test(formData.fullName)) {
+        showFieldError('fullName', 'usa solo letras, espacios, apóstrofes o guiones.');
+        return;
+      }
+
+      if (!/^[0-9]+$/.test(formData.doc_num)) {
+        showFieldError('doc_num', 'usa solo números (0-9), sin espacios ni signos.');
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        showFieldError('email', 'usa el formato nombre@dominio.com; el dominio debe incluir un punto.');
+        return;
+      }
+
+      if (!/^[0-9]+$/.test(formData.phone)) {
+        showFieldError('phone', 'usa solo números (0-9), sin espacios ni signos.');
+        return;
+      }
+
+      if (!/^[\p{L}\p{N}\s.,#/-]+$/u.test(formData.address)) {
+        showFieldError('address', 'usa letras, números, espacios o estos signos: . , # / -.');
+        return;
+      }
+
+      if (formData.password.trim() === '') {
+        showFieldError('password', 'es obligatoria.');
+        return;
+      }
+
+      if (formData.password !== formData.confirmPassword) {
+        showFieldError('confirmPassword', 'no coincide con la contraseña.');
+        return;
+      }
+
+      registerButton.disabled = true;
+      try {
+        let response;
+        try {
+          response = await fetch('/api/create', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+          });
+        } catch (error) {
+          console.error('Error al conectar con el servicio de registro:', error);
+          alert('No se pudo conectar con el servicio de registro. Abre el formulario desde el sitio web y verifica que el servidor esté activo.');
+          return;
+        }
+
+        let data;
+        try {
+          data = await response.json();
+        } catch (error) {
+          console.error('Respuesta no válida del servicio de registro:', error);
+          alert('El servidor respondió con un formato inesperado (HTTP ' + response.status + '). Verifica la configuración del servicio de registro.');
+          return;
+        }
+
+        if (response.ok && data.success) {
+          alert('Registro exitoso');
+          window.location.href = 'ingresar.html';
+        } else {
+          showFieldError(data.field, data.message || 'No se pudo completar el registro. Verifica los datos e inténtalo de nuevo.');
+        }
+      } finally {
+        registerButton.disabled = false;
+      }
     });
     
   </script>
 
-  <!-- jQuery -->
-  <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-
-  <!-- Popper.js (necesario para Bootstrap) -->
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
-
-  <!-- Bootstrap JS -->
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-  <!-- Owl Carousel -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/bootstrap.js"></script>
 
   <!-- Custom Scripts -->
   <script src="../js/custom.js"></script>
-  <script src="../js/scripts.js"></script> 
 
 </body>
 </html>
