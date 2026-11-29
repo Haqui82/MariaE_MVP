@@ -4,17 +4,123 @@ const sequelize = require('../config/db'); // Ajusta la ruta según la ubicació
 
 // Ruta para crear cliente
 router.post('/create', async (req, res) => {
-  const { fullName, doc_type, doc_num, email, phone, address, password } = req.body; // Extrae datos del cuerpo de la solicitud
+  const body = req.body || {};
+  const { fullName, doc_type, doc_num, email, phone, address, password, confirmPassword } = body;
+  const requiredFields = {
+    fullName,
+    doc_type,
+    doc_num,
+    email,
+    phone,
+    address,
+    password,
+    confirmPassword
+  };
+  const missingField = Object.keys(requiredFields).find(
+    field => typeof requiredFields[field] !== 'string' || requiredFields[field].trim() === ''
+  );
+
+  if (missingField) {
+    return res.status(400).json({
+      success: false,
+      field: missingField,
+      message: 'este campo es obligatorio.'
+    });
+  }
+
+  const cleanFullName = fullName.trim();
+  const cleanDocType = doc_type.trim();
+  const cleanDocNum = doc_num.trim();
+  const cleanEmail = email.trim();
+  const cleanPhone = phone.trim();
+  const cleanAddress = address.trim();
+
+  if (!/^[\p{L}]+(?:[\s'-][\p{L}]+)*$/u.test(cleanFullName)) {
+    return res.status(400).json({
+      success: false,
+      field: 'fullName',
+      message: 'usa solo letras, espacios, apóstrofes o guiones.'
+    });
+  }
+
+  if (!['1', '2', '3', '4'].includes(cleanDocType)) {
+    return res.status(400).json({
+      success: false,
+      field: 'doc_type',
+      message: 'selecciona uno de los tipos de documento disponibles.'
+    });
+  }
+
+  if (!/^[0-9]+$/.test(cleanDocNum)) {
+    return res.status(400).json({
+      success: false,
+      field: 'doc_num',
+      message: 'usa solo números (0-9), sin espacios ni signos.'
+    });
+  }
+
+  if (!/^[0-9]+$/.test(cleanPhone)) {
+    return res.status(400).json({
+      success: false,
+      field: 'phone',
+      message: 'usa solo números (0-9), sin espacios ni signos.'
+    });
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return res.status(400).json({
+      success: false,
+      field: 'email',
+      message: 'usa el formato nombre@dominio.com; el dominio debe incluir un punto.'
+    });
+  }
+
+  if (!/^[\p{L}\p{N}\s.,#/-]+$/u.test(cleanAddress)) {
+    return res.status(400).json({
+      success: false,
+      field: 'address',
+      message: 'usa letras, números, espacios o los signos . , # / -.'
+    });
+  }
+
+  if (password !== confirmPassword) {
+    return res.status(400).json({
+      success: false,
+      field: 'confirmPassword',
+      message: 'no coincide con la contraseña.'
+    });
+  }
 
   try {
+    const [existingClients] = await sequelize.query(
+      'SELECT 1 FROM clientes WHERE num_doc_cliente = ? LIMIT 1',
+      { replacements: [cleanDocNum] }
+    );
+
+    if (existingClients.length > 0) {
+      return res.status(409).json({
+        success: false,
+        field: 'doc_num',
+        message: 'Ya existe un usuario registrado con ese número de documento'
+      });
+    }
+
     await sequelize.query(
       `INSERT INTO clientes (id_tipo_documento, nombre_cliente, dirección_cliente, celular_cliente, password_cliente, num_doc_cliente, email_cliente) VALUES (?, ?, ?, ?, ?, ?, ?)`,
       {
-        replacements: [doc_type, fullName, address, phone, password, doc_num, email]
+        replacements: [cleanDocType, cleanFullName, cleanAddress, cleanPhone, password, cleanDocNum, cleanEmail]
       }
     );
     res.status(201).json({ success: true, message: 'Registro exitoso' }); // Envía una respuesta de éxito
   } catch (error) {
+    if (error.original && error.original.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({
+        success: false,
+        field: 'doc_num',
+        message: 'Ya existe un usuario registrado con ese número de documento'
+      });
+    }
+
     console.error(error); // Registra cualquier error en la consola
     res.status(500).json({ success: false, message: 'Error en el registro', error: error.message }); // Envía una respuesta de error
   }
