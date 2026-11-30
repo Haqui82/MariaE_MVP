@@ -2,7 +2,6 @@ const fs = require('fs').promises;
 const path = require('path');
 
 async function copyDir(src, dest) {
-  await fs.rm(dest, { recursive: true, force: true });
   await fs.mkdir(dest, { recursive: true });
   const entries = await fs.readdir(src, { withFileTypes: true });
   for (const entry of entries) {
@@ -17,10 +16,13 @@ async function copyDir(src, dest) {
 }
 
 (async () => {
-  const src = path.join(__dirname, '..', 'Front-End', 'html');
+  const frontEndPath = path.join(__dirname, '..', 'Front-End');
+  const htmlPath = path.join(frontEndPath, 'html');
   const dest = path.join(__dirname, '..', 'dist');
   try {
-    await copyDir(src, dest);
+    await fs.rm(dest, { recursive: true, force: true });
+    await copyDir(frontEndPath, dest);
+    await copyDir(htmlPath, dest);
     console.log('Build completed: dist/ created');
   } catch (err) {
     console.error('Build failed:', err);
