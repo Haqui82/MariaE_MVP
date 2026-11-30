@@ -127,7 +127,7 @@
     </div>
     <div class="container2 ">
       <div class="row">
-        <div class="col-lg-7 col-md-6 px-0">
+        <div class="col-lg-5 col-md-6 px-0">
           <div class="map_container">
             <h4>Vísitanos En Horario De Madrugón 3 a 10 A.M.</h4>
             <div class="map-responsive">
@@ -135,56 +135,48 @@
             </div>
           </div>       
         </div>
-        <div class="order col-md-6 col-lg-5 px-0">
+        <div class="order col-md-6 col-lg-7 px-0">
           <form action="#">             
             <p>Escoja las referencias, las tallas y las cantidades a llevar.</p>
             <div>
-              <table id="dataTable" class="table table-bordered">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Referencia</th>
-                    <th>Talla</th>
-                    <th>Cantidad</th>
-                    <th>Valor Unidad</th>
-                    <th>Costo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>                   
-                    <!--la estructura y cantidad de las filas -->
-                    <!--se crea al usar el botón con "id=plus" -->
-                    <!--y hacer uso de la función "agregarFila()" --> 
-                  </tr>
-                </tbody>
-              </table>
+              <div class="table-responsive">
+                <table id="dataTable" class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Referencia</th>
+                      <th>Talla</th>
+                      <th>Cantidad</th>
+                      <th>Valor Unidad</th>
+                      <th>Costo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <!--la estructura y cantidad de las filas -->
+                      <!--se crea al usar el botón con "id=plus" -->
+                      <!--y hacer uso de la función "agregarFila()" -->
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            <div class="d-flex">
-              <button id="plus" type="button" onclick="agregarFilaDinamica('')">
-                +
-              </button>
+            <div class="order-controls">
+              <div class="order-actions">
+                <button id="plus" type="button" onclick="agregarFilaDinamica('')">
+                  +
+                </button>
 
-              <button id="enviar" disabled>
-                Solicitar
-              </button>
+                <button id="enviar" disabled>
+                  Solicitar
+                </button>
+              </div>
 
-              <tr>
-                <th>
-                  <style>
-                    #total_strong {                      
-                      margin-left: 570px;
-                    }
-
-                    #total_input {
-                      max-width: 110px; /* Define el ancho máximo del input */
-                    }
-                  </style>
-                  <strong id="total_strong">Total:</strong>
-                  <input type="text" id="total_input"/>                  
-                </th>
-              </tr>                          
-              
+              <div class="order-total">
+                <strong id="total_strong">Total:</strong>
+                <input type="text" id="total_input"/>
+              </div>
             </div>  
             <!--------------------->
             <div class="text-right">              

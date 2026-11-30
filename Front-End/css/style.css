@@ -415,7 +415,7 @@ a:focus {
       -ms-flex-pack: center;
           justify-content: center;
   margin-top: 45px;
-  margin-left: 480px;
+  margin-left: 0;
 }
 
 .shop_section .btn-box a {
@@ -903,7 +903,7 @@ margin-top: -27px;
   display: flex;
   justify-content: center;
   gap: 20px;
-  margin-left: 500px; /* Ajusta este valor según el espaciado deseado */
+  margin-left: 0;
 }
 
 .btn-box a {
@@ -1105,17 +1105,21 @@ margin-top: -27px;
 }
 
 .container2 {
-  margin-left: 300px;
-  }
+  width: 100%;
+  max-width: 1170px;
+  margin: 0 auto;
+  padding: 0 15px;
+  box-sizing: border-box;
+}
 
 .order{
-  margin-left:-350px;
-  margin-top: 20px
+  min-width: 0;
+  margin: 0;
 }
 
 .text-right {
   margin-top: 20px;
-  margin-right: 150px;  
+  margin-right: 0;
 }
 /*---End of sell.html - order section---*/
 /*---End of sell.html---*/
