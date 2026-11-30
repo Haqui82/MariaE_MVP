@@ -43,6 +43,15 @@ DB_PORT=3306
   - `node server.js`
   - `npx nodemon server.js`
 
+## Deploying to Vercel
+The project root is the Vercel project root. The build copies the complete `Front-End` (HTML, CSS, JavaScript, images, and fonts) into `dist/`; it also places the HTML pages at the output root to preserve existing links. Vercel's filesystem route serves these assets before the homepage fallback.
+
+1. Import this repository into Vercel with the repository root as the **Root Directory**.
+2. Set the **Framework Preset** to **Other**, the **Build Command** to `npm run build`, and the **Output Directory** to `dist`.
+3. Add `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `DB_PORT` in **Project Settings → Environment Variables** for each environment that should run the API. Local `.env` values are not automatically deployed.
+4. Confirm the Vercel project's production branch matches the branch you push to. Pushes to that branch create production deployments; other branches normally create preview deployments.
+5. After deployment, check that `/html/index.html` loads and that `/css/style.css` returns CSS rather than an HTML page. Check the deployment build log if assets are missing.
+
 ## Notes
 - `server.js` uses `dotenv` to load environment variables.
 - Use `npm run dev` for faster local development (nodemon restarts on file changes).
