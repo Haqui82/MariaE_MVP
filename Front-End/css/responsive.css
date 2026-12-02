@@ -85,7 +85,87 @@
 }
 
 #dataTable {
-    min-width: 640px;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+#dataTable input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 1199.98px) {
+    .order .table-responsive {
+        overflow: visible;
+    }
+
+    #dataTable {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #dataTable thead {
+        display: none;
+    }
+
+    #dataTable,
+    #dataTable tbody {
+        display: block;
+    }
+
+    #dataTable tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 0.75rem;
+        border: 1px solid #dee2e6;
+    }
+
+    #dataTable tbody tr:empty {
+        display: none;
+    }
+
+    #dataTable tbody td {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0.5rem;
+        border: 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    #dataTable tbody td::before {
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+    }
+
+    #dataTable tbody td:nth-child(1)::before { content: "ID"; }
+    #dataTable tbody td:nth-child(2)::before { content: "Referencia"; }
+    #dataTable tbody td:nth-child(3)::before { content: "Talla"; }
+    #dataTable tbody td:nth-child(4)::before { content: "Cantidad"; }
+    #dataTable tbody td:nth-child(5)::before { content: "Valor Unidad"; }
+    #dataTable tbody td:nth-child(6)::before { content: "Costo"; }
+
+    #dataTable tbody td:nth-child(7) {
+        grid-column: 1 / -1;
+        align-items: flex-end;
+        border-bottom: 0;
+    }
+
+    #dataTable tbody td input {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    #dataTable tbody tr {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .modal,
