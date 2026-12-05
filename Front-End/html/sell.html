@@ -149,7 +149,7 @@
                       <th>Cantidad</th>
                       <th>Valor Unidad</th>
                       <th>Costo</th>
-                      <th>Acción</th>
+                      <th><i class="fa-solid fa-trash-can" aria-hidden="true"></i></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -472,23 +472,67 @@
   <script>
     //2.1. Contador global para asignar IDs únicos
     let contador = 1;
+    let activeReferenceOptions = null;
+    let activeReferenceTrigger = null;
     //--------------------------------------------------
     
     //2.2. Funciones Usadas:------------------------------------------------------------   
     //2.4.1. Función para mostrar las opciones de referencias
-    function mostrarOpciones(idFila) {
-      // Evita que el botón provoque un salto
-      if (event) event.preventDefault();
-      //-------
-      const opciones = document.getElementById(`opcionesReferencia-${idFila}`);
-      opciones.style.display = opciones.style.display === 'none' ? 'block' : 'none';
+    function posicionarOpcionesReferencia() {
+      if (!activeReferenceOptions || activeReferenceOptions.style.display === 'none') return;
+      if (!activeReferenceTrigger || !activeReferenceTrigger.isConnected) {
+        activeReferenceOptions.style.display = 'none';
+        activeReferenceOptions = null;
+        activeReferenceTrigger = null;
+        return;
+      }
+
+      const margen = 8;
+      const ancho = Math.min(240, window.innerWidth - margen * 2);
+      const rect = activeReferenceTrigger.getBoundingClientRect();
+      activeReferenceOptions.style.width = `${ancho}px`;
+      activeReferenceOptions.style.left = `${Math.max(margen, Math.min(rect.left, window.innerWidth - ancho - margen))}px`;
+
+      const alto = activeReferenceOptions.getBoundingClientRect().height;
+      let arriba = rect.bottom + 4;
+      if (arriba + alto > window.innerHeight - margen && rect.top - alto - 4 >= margen) {
+        arriba = rect.top - alto - 4;
+      } else {
+        arriba = Math.max(margen, Math.min(arriba, window.innerHeight - alto - margen));
+      }
+      activeReferenceOptions.style.top = `${arriba}px`;
     }
+
+    function mostrarOpciones(idFila, evento) {
+      if (evento) evento.preventDefault();
+      const opciones = document.getElementById(`opcionesReferencia-${idFila}`);
+      if (opciones.style.display !== 'none') {
+        opciones.style.display = 'none';
+        activeReferenceOptions = null;
+        activeReferenceTrigger = null;
+        return;
+      }
+
+      document.querySelectorAll('.reference-options').forEach(function(menu) {
+        menu.style.display = 'none';
+      });
+      activeReferenceOptions = opciones;
+      activeReferenceTrigger = evento ? evento.currentTarget : document.getElementById(`referencia-${idFila}`);
+      opciones.style.display = 'block';
+      posicionarOpcionesReferencia();
+    }
+
+    window.addEventListener('resize', posicionarOpcionesReferencia);
+    window.addEventListener('scroll', posicionarOpcionesReferencia, true);
 
     //2.2.2. Función para elegir una de las opciones de referencias
     function seleccionarOpcion(img, idFila) {
       const referencia = document.getElementById(`referencia-${idFila}`);
       referencia.value = img.alt;
-      document.getElementById(`opcionesReferencia-${idFila}`).style.display = 'none';
+      const opciones = document.getElementById(`opcionesReferencia-${idFila}`);
+      opciones.style.display = 'none';
+      activeReferenceOptions = null;
+      activeReferenceTrigger = null;
       actualizarPrecio(idFila);
 
       // Synchronize checkbox and sessionStorage
@@ -811,7 +855,7 @@ function agregarFilaDinamica(referenciaValue = "") {
       <div style="position: relative;">
         <input type="text" id="referencia-${contador}" value="${referenciaValue}"/>
         <button onclick="mostrarOpciones(${contador}, event)" class="order_button" style="position: absolute; right: 0; top: 0;">&#9660;</button>
-        <div id="opcionesReferencia-${contador}" style="display: none; position: absolute; background: white; border: 1px solid #ccc; width: 100%; height: 220px; overflow-y: auto; z-index: 9999;">
+        <div id="opcionesReferencia-${contador}" class="reference-options" style="display: none;">
           <div style="display: flex; flex-direction: column; align-items: flex-start;">
             <div>
               <strong>Flower</strong>
@@ -900,7 +944,8 @@ function agregarFilaDinamica(referenciaValue = "") {
     </td>
     <td>
       <button class="btn-trash" onclick="eliminarFilaPorReferenciaOUnica(this); mostrarEstadoFormulario();" style="background: none; border: none;">
-        <img src="imagenes/trash-can.png" alt="Borrar" style="width: 24px; height: 24px;">
+        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+        <span class="sr-only">Borrar</span>
       </button>
     </td>
   `;

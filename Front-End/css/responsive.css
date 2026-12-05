@@ -90,11 +90,49 @@
     table-layout: fixed;
 }
 
+#dataTable th:first-child,
+#dataTable td:first-child {
+    width: calc(3ch + 1.5rem);
+}
+
+#dataTable th:last-child,
+#dataTable td:last-child {
+    width: 3rem;
+}
+
+#dataTable .btn-trash {
+    padding: 0;
+    line-height: 0;
+}
+
+#dataTable .btn-trash i {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    line-height: 1;
+}
+
 #dataTable input {
     width: 100%;
     min-width: 0;
     max-width: 100%;
     box-sizing: border-box;
+}
+
+.reference-options {
+    position: fixed;
+    z-index: 2000;
+    width: min(240px, calc(100vw - 16px));
+    max-height: min(60vh, 360px);
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 @media (max-width: 1199.98px) {
@@ -149,9 +187,15 @@
     #dataTable tbody td:nth-child(5)::before { content: "Valor Unidad"; }
     #dataTable tbody td:nth-child(6)::before { content: "Costo"; }
 
-    #dataTable tbody td:nth-child(7) {
-        grid-column: 1 / -1;
-        align-items: flex-end;
+    #dataTable tbody td:first-child {
+        width: calc(3ch + 1rem);
+        justify-self: start;
+    }
+
+    #dataTable tbody td:last-child {
+        width: fit-content;
+        justify-self: start;
+        align-items: center;
         border-bottom: 0;
     }
 
