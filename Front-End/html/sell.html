@@ -163,6 +163,8 @@
               </div>
             </div>
 
+            <div id="order-validation-message" class="alert alert-warning py-2 mb-2" role="alert" aria-live="polite" hidden></div>
+
             <div class="order-controls">
               <div class="order-actions">
                 <button id="plus" type="button" onclick="agregarFilaDinamica('')">
@@ -474,6 +476,38 @@
     let contador = 1;
     let activeReferenceOptions = null;
     let activeReferenceTrigger = null;
+
+    function mostrarMensajeValidacion(mensaje) {
+      const aviso = document.getElementById('order-validation-message');
+      aviso.textContent = mensaje;
+      aviso.hidden = !mensaje;
+    }
+
+    function validarCombinacionUnica(idFila) {
+      const referencia = document.getElementById(`referencia-${idFila}`).value.trim();
+      const talla = document.getElementById(`tallas-${idFila}`).value.trim();
+      if (!referencia || !talla) {
+        mostrarMensajeValidacion('');
+        return true;
+      }
+
+      const combinacionRepetida = Array.from(document.querySelectorAll('#dataTable tbody tr')).some(function(fila) {
+        if (fila.id === `fila-${idFila}`) return false;
+        const otraReferencia = fila.querySelector('input[id^="referencia-"]');
+        const otraTalla = fila.querySelector('input[id^="tallas-"]');
+        return otraReferencia && otraTalla &&
+          otraReferencia.value.trim().toLowerCase() === referencia.toLowerCase() &&
+          otraTalla.value.trim() === talla;
+      });
+
+      if (combinacionRepetida) {
+        mostrarMensajeValidacion(`La combinación "${referencia}" con la talla ${talla} ya fue solicitada en otra fila. Elige otra talla o referencia.`);
+        return false;
+      }
+
+      mostrarMensajeValidacion('');
+      return true;
+    }
     //--------------------------------------------------
     
     //2.2. Funciones Usadas:------------------------------------------------------------   
@@ -528,11 +562,17 @@
     //2.2.2. Función para elegir una de las opciones de referencias
     function seleccionarOpcion(img, idFila) {
       const referencia = document.getElementById(`referencia-${idFila}`);
+      const referenciaAnterior = referencia.value;
       referencia.value = img.alt;
       const opciones = document.getElementById(`opcionesReferencia-${idFila}`);
       opciones.style.display = 'none';
       activeReferenceOptions = null;
       activeReferenceTrigger = null;
+      if (!validarCombinacionUnica(idFila)) {
+        referencia.value = referenciaAnterior;
+        return;
+      }
+      referencia.dataset.lastValidValue = referencia.value;
       actualizarPrecio(idFila);
 
       // Synchronize checkbox and sessionStorage
@@ -563,8 +603,14 @@
     function seleccionarTalla(div, idFila) {
         const talla = div.textContent; // Obtén el texto dentro del div
         const inputTalla = document.getElementById(`tallas-${idFila}`);
+        const tallaAnterior = inputTalla.value;
         inputTalla.value = talla;
         document.getElementById(`opcionesTallas-${idFila}`).style.display = 'none'; // Oculta las opciones
+        if (!validarCombinacionUnica(idFila)) {
+          inputTalla.value = tallaAnterior;
+          return;
+        }
+        inputTalla.dataset.lastValidValue = inputTalla.value;
     }
     //2.2.5. Función para validar que la cantidad sea numérica y calcular el total
     function validarCantidad(input, idFila) {
@@ -910,6 +956,7 @@ function agregarFilaDinamica(referenciaValue = "") {
             <div onclick="seleccionarTalla(this, ${contador})">8</div>
             <div onclick="seleccionarTalla(this, ${contador})">10</div>
             <div onclick="seleccionarTalla(this, ${contador})">12</div>
+            <div onclick="seleccionarTalla(this, ${contador})">14</div>
             <div onclick="seleccionarTalla(this, ${contador})">16</div>
           </div>
         </div>
@@ -951,6 +998,9 @@ function agregarFilaDinamica(referenciaValue = "") {
   `;
 
   tabla.appendChild(nuevaFila);
+  nuevaFila.querySelectorAll('input[id^="referencia-"], input[id^="tallas-"]').forEach(function(input) {
+    input.dataset.lastValidValue = input.value;
+  });
   contador++;
   habilitarBotonEnviar();  // Add this line
 }
@@ -1012,7 +1062,20 @@ function contarFilasReferencia(referencia) {
 <!-- Fin del Script para seleccion/aparición dinamica de checkboxes y filas del carrito -->  
 <script>
 document.addEventListener('change', function(e) {
-  if (e.target.id.startsWith('tallas-') || e.target.id.startsWith('cantidad-')) {
+  const input = e.target;
+  if (!(input instanceof HTMLInputElement)) return;
+
+  if (input.id.startsWith('referencia-') || input.id.startsWith('tallas-')) {
+    const fila = input.closest('tr');
+    const idFila = fila ? fila.id.replace('fila-', '') : '';
+    if (idFila && !validarCombinacionUnica(idFila)) {
+      input.value = input.dataset.lastValidValue || '';
+    } else {
+      input.dataset.lastValidValue = input.value;
+    }
+  }
+
+  if (input.id.startsWith('tallas-') || input.id.startsWith('cantidad-')) {
     habilitarBotonEnviar();
   }
 });
