@@ -71,37 +71,53 @@
 <h2 class="text-center mb-1 mt-2">Qué vas a llevar hoy?</h2>   
 <div class="carousel-container">  
   <div class="owl-carousel owl-theme">
-    <div class="item" id="Flower">
+    <div class="item" id="Flower" data-stock="5">
       <input type="checkbox" class="checkbox" id="Flower" name="productos" value="Producto 1">
       <img src="imagenes/535.jpg" alt="Producto 1">
+      <span class="reference-name">Flower</span>
+      <span class="stock-availability" aria-live="polite"></span>
     </div>
-    <div class="item" id="Heart">
+    <div class="item" id="Heart" data-stock="0">
       <input type="checkbox" class="checkbox" id="Heart" name="productos" value="Producto 2">
       <img src="imagenes/554.jpg" alt="Producto 2">
+      <span class="reference-name">Heart</span>
+      <span class="stock-availability" aria-live="polite"></span>
     </div>
-    <div class="item" id="Skirt">
+    <div class="item" id="Skirt" data-stock="0">
       <input type="checkbox" class="checkbox" id="Skirt" name="productos" value="Producto 3">
       <img src="imagenes/547.jpg" alt="Producto 3">
+      <span class="reference-name">Skirt</span>
+      <span class="stock-availability" aria-live="polite"></span>
     </div>
-    <div class="item" id="Short">
+    <div class="item" id="Short" data-stock="0">
       <input type="checkbox" class="checkbox" id="Short" name="productos" value="Producto 4">
       <img src="imagenes/548.jpg" alt="Producto 4">
+      <span class="reference-name">Short</span>
+      <span class="stock-availability" aria-live="polite"></span>
     </div>
-    <div class="item" id="Teddy">
+    <div class="item" id="Teddy" data-stock="0">
       <input type="checkbox" class="checkbox" id="Teddy" name="productos" value="Producto 5">
       <img src="imagenes/540.jpg" alt="Producto 5">
+      <span class="reference-name">Teddy</span>
+      <span class="stock-availability" aria-live="polite"></span>
     </div>
-    <div class="item" id="Blacky">
+    <div class="item" id="Blacky" data-stock="0">
       <input type="checkbox" class="checkbox" id="Blacky" name="productos" value="Producto 6">
       <img src="imagenes/536.jpg" alt="Producto 6">
+      <span class="reference-name">Blacky</span>
+      <span class="stock-availability" aria-live="polite"></span>
     </div>
-    <div class="item" id="Pretty">
+    <div class="item" id="Pretty" data-stock="0">
       <input type="checkbox" class="checkbox" id="Pretty" name="productos" value="Producto 7">
       <img src="imagenes/553.jpg" alt="Producto 7">
+      <span class="reference-name">Pretty</span>
+      <span class="stock-availability" aria-live="polite"></span>
     </div>
-    <div class="item" id="Beautty">
+    <div class="item" id="Beautty" data-stock="0">
       <input type="checkbox" class="checkbox" id="Beautty" name="productos" value="Producto 8">
       <img src="imagenes/789.jpg" alt="Producto 8"> 
+      <span class="reference-name">Beautty</span>
+      <span class="stock-availability" aria-live="polite"></span>
     </div>
   </div>
   <div class="carousel-buttons">
@@ -109,6 +125,15 @@
     <button id="next">Siguiente</button>
   </div>
 </div>
+<script>
+  document.querySelectorAll('.carousel-container .item[data-stock]').forEach(function(item) {
+    const stock = Number.parseInt(item.dataset.stock, 10);
+    const availableUnits = Number.isFinite(stock) && stock >= 0 ? stock : 0;
+    const stockLabel = item.querySelector('.stock-availability');
+    stockLabel.textContent = `${availableUnits} disponibles`;
+    stockLabel.setAttribute('aria-label', `${availableUnits} unidades disponibles`);
+  });
+</script>
 <!-- Fin del Contenido del Carrusel -->
 
   <!-- Inicio del Carrito de Compras -->
@@ -304,11 +329,6 @@
 
     <!-------------------------------------------->
     
-
-
-
-
-  
   <!-- info section -->
   <section class="info_section  layout_padding2-top">
     <div class="social_container">
