@@ -1065,9 +1065,43 @@ margin-top: -27px;
    margin-left: 1.5%; 
 }
 
+.carousel-container .item {
+  position: relative;
+}
+
 .item img {
   width: 100%;
   height: auto;
+}
+
+.carousel-container .reference-name {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  padding: 4px 7px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.carousel-container .stock-availability {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  padding: 4px 7px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .checkbox {
