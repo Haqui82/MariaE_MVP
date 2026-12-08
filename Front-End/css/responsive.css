@@ -122,6 +122,14 @@
     box-sizing: border-box;
 }
 
+.size-stock-hint {
+    display: block;
+    min-height: 1.2em;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
 .reference-options {
     position: fixed;
     z-index: 2000;
