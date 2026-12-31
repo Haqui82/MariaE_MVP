@@ -496,6 +496,8 @@
     let contador = 1;
     let activeReferenceOptions = null;
     let activeReferenceTrigger = null;
+    let activeSizeOptions = null;
+    let activeSizeTrigger = null;
 
     function mostrarMensajeValidacion(mensaje) {
       const aviso = document.getElementById('order-validation-message');
@@ -660,13 +662,52 @@
     }
 
     //2.2.3. Función para mostrar las opciones de tallas
-    function mostrarTallas(idFila) {
-        // Evita que el botón provoque un salto
-        if (event) event.preventDefault();
-        //-------------
-        const opciones = document.getElementById(`opcionesTallas-${idFila}`);
-        opciones.style.display = opciones.style.display === 'none' ? 'block' : 'none';
+    function posicionarOpcionesTalla() {
+      if (!activeSizeOptions || activeSizeOptions.style.display === 'none') return;
+      if (!activeSizeTrigger || !activeSizeTrigger.isConnected) {
+        activeSizeOptions.style.display = 'none';
+        activeSizeOptions = null;
+        activeSizeTrigger = null;
+        return;
+      }
+
+      const margen = 8;
+      const ancho = Math.min(160, window.innerWidth - margen * 2);
+      const rect = activeSizeTrigger.getBoundingClientRect();
+      activeSizeOptions.style.width = `${ancho}px`;
+      activeSizeOptions.style.left = `${Math.max(margen, Math.min(rect.left, window.innerWidth - ancho - margen))}px`;
+
+      const alto = activeSizeOptions.getBoundingClientRect().height;
+      let arriba = rect.bottom + 4;
+      if (arriba + alto > window.innerHeight - margen && rect.top - alto - 4 >= margen) {
+        arriba = rect.top - alto - 4;
+      } else {
+        arriba = Math.max(margen, Math.min(arriba, window.innerHeight - alto - margen));
+      }
+      activeSizeOptions.style.top = `${arriba}px`;
     }
+
+    function mostrarTallas(idFila, evento) {
+      if (evento) evento.preventDefault();
+      const opciones = document.getElementById(`opcionesTallas-${idFila}`);
+      if (opciones.style.display !== 'none') {
+        opciones.style.display = 'none';
+        activeSizeOptions = null;
+        activeSizeTrigger = null;
+        return;
+      }
+
+      document.querySelectorAll('.size-options').forEach(function(menu) {
+        menu.style.display = 'none';
+      });
+      activeSizeOptions = opciones;
+      activeSizeTrigger = evento ? evento.currentTarget : document.getElementById(`tallas-${idFila}`);
+      opciones.style.display = 'block';
+      posicionarOpcionesTalla();
+    }
+
+    window.addEventListener('resize', posicionarOpcionesTalla);
+    window.addEventListener('scroll', posicionarOpcionesTalla, true);
 
     //2.2.4. Función para seleccionar una talla
     function seleccionarTalla(div, idFila) {
@@ -675,6 +716,8 @@
         const tallaAnterior = inputTalla.value;
         inputTalla.value = talla;
         document.getElementById(`opcionesTallas-${idFila}`).style.display = 'none'; // Oculta las opciones
+        activeSizeOptions = null;
+        activeSizeTrigger = null;
         if (!validarCombinacionUnica(idFila)) {
           inputTalla.value = tallaAnterior;
           return;
@@ -1026,16 +1069,14 @@ function agregarFilaDinamica(referenciaValue = "") {
       <div style="position: relative;">
         <input type="text" class="input_talla" id="tallas-${contador}"/>
         <button onclick="mostrarTallas(${contador}, event)" class="tallas_button" style="position: absolute; right: 0; top: 0;">&#9660;</button>
-        <div id="opcionesTallas-${contador}" style="display: none; position: absolute; background: white; border: 1px solid #ccc; width: 100%; height: 150px; overflow-y: auto; z-index: 9999;">
-          <div style="display: flex; flex-direction: column; align-items: flex-start;">
-            <div onclick="seleccionarTalla(this, ${contador})">4</div>
-            <div onclick="seleccionarTalla(this, ${contador})">6</div>
-            <div onclick="seleccionarTalla(this, ${contador})">8</div>
-            <div onclick="seleccionarTalla(this, ${contador})">10</div>
-            <div onclick="seleccionarTalla(this, ${contador})">12</div>
-            <div onclick="seleccionarTalla(this, ${contador})">14</div>
-            <div onclick="seleccionarTalla(this, ${contador})">16</div>
-          </div>
+        <div id="opcionesTallas-${contador}" class="size-options" style="display: none;">
+          <button type="button" class="size-option" onclick="seleccionarTalla(this, ${contador})">4</button>
+          <button type="button" class="size-option" onclick="seleccionarTalla(this, ${contador})">6</button>
+          <button type="button" class="size-option" onclick="seleccionarTalla(this, ${contador})">8</button>
+          <button type="button" class="size-option" onclick="seleccionarTalla(this, ${contador})">10</button>
+          <button type="button" class="size-option" onclick="seleccionarTalla(this, ${contador})">12</button>
+          <button type="button" class="size-option" onclick="seleccionarTalla(this, ${contador})">14</button>
+          <button type="button" class="size-option" onclick="seleccionarTalla(this, ${contador})">16</button>
         </div>
       </div>
       <small id="disponibilidad-${contador}" class="size-stock-hint" aria-live="polite"></small>
