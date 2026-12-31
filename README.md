@@ -1,30 +1,80 @@
 # MaríaE MVP
-
-A minimal guide to run the MaríaE web app (server + front-end) locally.
-
+ 
+A minimal guide to run the MaríaE web application
+(Node.js backend + frontend) locally.
+ 
 ## Prerequisites
-- Node.js 16+ (or compatible)
-- npm (or yarn)
-- MariaDB / MySQL running and accessible
-- (optional) nodemon installed globally for convenience
-
+ 
+- Node.js (version compatible with the project)
+- npm
+- MariaDB or MySQL
+- Git
+- Optional: nodemon for development
+ 
 ## Setup
-1. Clone the repo and install dependencies:
-```bash
+ 
+### 1. Clone the repository
+ 
 git clone <repo-url>
+ 
 cd MariaE_MVP
+ 
+### 2. Install dependencies
+ 
 npm install
-```
-
-2. Add a `.env` in the project root (example):
-```env
-SERVER_PORT=10000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_db_password
-DB_NAME=mariae_fashiongirls
-DB_PORT=3306
-```
+ 
+### 3. Configure environment variables
+ 
+Copy the provided environment template:
+ 
+cp .env.example .env
+ 
+Open the newly created .env file and configure
+the database connection for your environment.
+ 
+Required variables:
+ 
+- SERVER_PORT
+- DB_HOST
+- DB_PORT
+- DB_NAME
+- DB_USER
+- DB_PASSWORD
+ 
+Use a dedicated database account with
+appropriate permissions.
+ 
+Never commit .env or real credentials
+to the Git repository.
+ 
+### 4. Configure MariaDB
+ 
+Ensure MariaDB is running.
+ 
+Create or import the application database
+using the project's SQL database script.
+ 
+Configure the database account and password
+to match the values in .env.
+ 
+### 5. Start the application
+ 
+npm start
+ 
+### 6. Verify the connection
+ 
+Check the terminal for confirmation that:
+ 
+- The Node.js server started successfully.
+- Sequelize connected to MariaDB.
+ 
+## Security
+ 
+- Never commit .env files.
+- Never include real credentials in .env.example.
+- Use separate credentials for development and production.
+- Configure production secrets through the hosting provider.
+- Rotate credentials if they have been exposed.
 
 ## Scripts & How to run
 - Production / simple:
